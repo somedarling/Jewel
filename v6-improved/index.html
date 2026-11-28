@@ -1,0 +1,436 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>きらめきジュエル</title><meta name="theme-color" content="#e9e7fb"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icons/icon-192.png"><style>
+:root{font-family:system-ui,'Hiragino Kaku Gothic ProN',sans-serif;color:#39465e;background:#f3f5ff}*{box-sizing:border-box}body{margin:0;min-height:100dvh;display:grid;place-items:center;background:radial-gradient(circle at 15% 12%,#fbe7f3,transparent 38%),radial-gradient(circle at 90% 80%,#d6f5ee,transparent 42%),#f3f5ff}.app{width:min(95vw,540px);padding:20px 14px 25px;text-align:center}h1{font-size:clamp(25px,6vw,36px);letter-spacing:.09em;margin:0 0 5px;color:#6775ad}.sub{font-size:12px;margin:0 0 14px;color:#78839a}.panel{display:flex;align-items:center;justify-content:space-between;margin:0 auto 12px;max-width:490px;gap:8px}.score{background:#fff9;border:1px solid white;border-radius:14px;padding:7px 18px;font-weight:700;box-shadow:0 4px 18px #7183ab15}.score span{font-size:20px;color:#6479b1}button{font:inherit;cursor:pointer}.reset{border:1px solid #d4d8f1;background:#fff;border-radius:12px;padding:11px 14px;color:#6675a3;font-size:13px}.board{width:100%;max-width:490px;aspect-ratio:1;margin:auto;display:grid;grid-template-columns:repeat(8,1fr);gap:4px;padding:8px;border-radius:22px;background:#b5c6e2;box-shadow:0 10px 32px #778bb844,inset 0 2px 5px #7186b644;touch-action:none;user-select:none}.cell{border:0;border-radius:10px;background:#edf3ffab;display:grid;place-items:center;padding:2px;aspect-ratio:1;position:relative;transition:background .12s,transform .12s}.cell.selected{background:#fffbe0;outline:3px solid #fff4a8;z-index:1;transform:scale(1.06)}.cell.hint{background:#fff9df}.gem{width:84%;height:84%;filter:drop-shadow(0 3px 2px #3e567c44);position:relative;display:block}.gem:after{content:'';position:absolute;left:19%;top:13%;width:27%;height:18%;border-radius:60%;background:#fff9;transform:rotate(-24deg)}.g0{background:linear-gradient(135deg,#fff1f7,#ff6c9d 48%,#cb4078);clip-path:polygon(50% 0,92% 25%,100% 65%,50% 100%,0 65%,8% 25%)}.g1{background:linear-gradient(135deg,#e5ffff,#50cfc4 48%,#209aab);clip-path:polygon(50% 0,94% 26%,94% 74%,50% 100%,6% 74%,6% 26%)}.g2{background:linear-gradient(135deg,#f5e9ff,#a58bfa 48%,#6657c4);clip-path:polygon(50% 0,90% 14%,100% 70%,50% 100%,0 70%,10% 14%)}.g3{background:linear-gradient(135deg,#fffde4,#ffd56c 48%,#ee9b36);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}.g4{background:linear-gradient(135deg,#e6f3ff,#70adf7 48%,#4675d1);clip-path:polygon(50% 0,84% 16%,100% 50%,84% 84%,50% 100%,16% 84%,0 50%,16% 16%)}.g5{background:linear-gradient(135deg,#f2ffe4,#a6d96e 48%,#5eae68);border-radius:50%}.status{min-height:24px;margin:12px 0 0;color:#7583a1;font-size:13px}.foot{font-size:12px;color:#929bb2;margin-top:10px} @media(max-width:400px){.board{gap:3px;padding:6px}.cell{border-radius:7px}.app{padding:12px 9px}}
+
+.cell .special{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(14px,4vw,27px);font-weight:900;color:#fff;text-shadow:0 2px 4px #38435c,0 0 7px #34466d;pointer-events:none}
+.cell .gem.power{filter:drop-shadow(0 0 6px #fff) drop-shadow(0 3px 3px #3e567c66)}
+.legend{max-width:490px;margin:12px auto 0;display:flex;flex-wrap:wrap;justify-content:center;gap:7px;font-size:11px;color:#6675a3}
+.legend span{background:#ffffffb8;border-radius:10px;padding:4px 7px}
+
+body{min-height:100dvh}
+.app{width:100%;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 10px;gap:clamp(3px,1vh,10px)}
+html.fixed,html.fixed body{height:100%;overflow:hidden;overscroll-behavior:none}
+.fixed .app{height:100dvh;min-height:0;overflow:auto;overscroll-behavior:contain;justify-content:safe center}
+.fixed:has(dialog[open]) .app{overflow:hidden}
+.app h1{font-size:clamp(18px,4.4vmin,32px);margin:0}
+.app .sub,.app .panel,.app .foot,.app .legend{margin-top:0;margin-bottom:0}
+.app .panel{width:100%;max-width:min(490px,calc(100dvh - 205px))}
+.board{width:min(100%,490px,calc(100dvh - 205px));max-width:none;flex:0 0 auto;gap:clamp(2px,.6vmin,4px);padding:clamp(4px,1vmin,8px)}
+.cell{touch-action:none}
+.cell .special{font-size:unset}
+.cell .special svg{width:72%;height:72%;filter:drop-shadow(0 2px 3px #27376388)}
+.cell .gem.power{filter:drop-shadow(0 0 5px white) drop-shadow(0 0 7px #fff)}
+@media(max-height:560px){.app .sub,.app .foot{display:none}.app{gap:3px}.board{width:min(90vw,calc(100dvh - 205px))}}
+
+.word-option{font-size:12px;color:#6775ad;display:flex;align-items:center;gap:6px;justify-content:center;cursor:pointer}
+.word-option input{accent-color:#8a8fce}
+.wordpop{height:clamp(19px,3.5vh,28px);font-size:clamp(14px,3.8vmin,22px);font-weight:800;letter-spacing:.08em;color:#a86caa;text-shadow:0 1px #fff;opacity:0;transition:opacity .2s}
+.wordpop.show{opacity:1;animation:wordbounce .45s ease-out}
+@keyframes wordbounce{0%{transform:scale(.6) rotate(-5deg)}65%{transform:scale(1.12) rotate(2deg)}100%{transform:scale(1)}}
+@media(max-height:600px){.app .sub,.app .foot,.app .legend{display:none}.board{width:min(100%,490px,calc(100dvh - 230px))}}
+.game-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:5px}
+.game-actions button,.settings button,.settings select{font:inherit;min-height:44px;padding:5px 10px;border:1px solid #aaa9cf;border-radius:12px;background:#fff;color:#39465e}
+.settings{width:min(430px,calc(100% - 24px));max-height:85dvh;overflow:auto;overscroll-behavior:contain;border:1px solid #b6b6d9;border-radius:18px;padding:18px;color:#39465e;background:#faf9ff}
+.settings::backdrop{background:#1a204977}.settings label{display:flex;gap:10px;align-items:center;min-height:44px}.settings input{width:20px;height:20px}.settings select{max-width:100%}
+.cell.hint{outline:2px solid #d89522;outline-offset:-3px}
+[data-theme=night]{color-scheme:dark;background:#111933;color:#f3edff}
+[data-theme=night] body{background:radial-gradient(circle at 15% 18%,#fcf9ff 0 1px,transparent 2px) 0 0/121px 107px,radial-gradient(circle at 72% 27%,#d2baff 0 1px,transparent 2px) 0 0/167px 149px,linear-gradient(#17234a,#281c44)}
+[data-theme=night] :is(h1,.sub,.score,.status,.legend,.foot,.wordpop){color:#f1eaff;text-shadow:none}
+[data-theme=night] :is(.panel,.board,.settings){background:#182347;color:#f1eaff;border-color:#8985c0}
+[data-theme=night] .cell{background-color:#111b38}
+[data-theme=night] .gem{filter:brightness(1.16) saturate(1.18) drop-shadow(0 0 4px #bac7ff88)}
+[data-theme=night] .gem.power{filter:brightness(1.2) drop-shadow(0 0 6px #e4defb)}
+@media(max-height:480px) and (orientation:landscape){
+ .app{display:grid;grid-template-columns:minmax(150px,1fr) minmax(0,1fr);grid-template-rows:repeat(5,auto);align-content:center;column-gap:12px}
+ .app .board{grid-column:2;grid-row:1/6;align-self:center;width:min(100%,calc(100dvh - 16px))}
+ .app .sub,.app .legend,.app .foot{display:none}
+ .app .panel{max-width:none}
+}
+</style></head><body><main class="app"><h1>✧ きらめきジュエル ✧</h1><p class="sub">好きなだけ、宝石をそろえよう</p><div class="panel"><div class="score">SCORE <span id="score">0</span> <small>BEST <span id="best">0</span></small></div><button class="reset" id="reset">最初から</button></div><div class="game-actions"><button id="hint" type="button">ヒント</button><button id="shuffle" type="button">シャッフル</button><button id="settings-open" type="button">設定</button></div><div class="board" id="board" role="grid" aria-label="宝石のゲーム盤"></div><div id="wordpop" class="wordpop" aria-live="polite"></div><p class="status" id="status" aria-live="polite">隣り合う宝石を交換して3つそろえてね</p><div class="legend"><span>矢印の紋章：1列消去</span><span>星の紋章：ランダム1個消去</span><span>太陽の紋章：5個・L字・T字・十字で誕生</span></div><p class="foot">時間制限なし・ゲームオーバーなし・スマホ対応</p></main><dialog class="settings" id="settings" aria-labelledby="settings-title">
+<h2 id="settings-title">設定</h2>
+<label for="theme">テーマ <select id="theme"><option value="mint">☀ ミントガーデン</option><option value="night">☾ 星降る夜</option></select></label>
+<label><input id="quick" type="checkbox" checked> 特殊ジュエルをワンタップで発動</label>
+<label><input id="fixed" type="checkbox" checked> プレイ中は画面を固定</label>
+<label><input id="words" type="checkbox" checked> どうでもいい言葉を表示</label>
+<p>特殊ジュエルは、ワンタップ発動をオフにしても隣の宝石との交換で発動します。</p>
+<p id="offline-status" role="status"></p>
+<form method="dialog"><button>閉じる</button></form></dialog><script>
+(()=>{
+'use strict';
+const N=8,C=6, boardEl=document.getElementById('board'),scoreEl=document.getElementById('score'),status=document.getElementById('status');
+const names=['ピンク','ミント','紫','黄色','青','緑'];
+let board=[],selected=-1,busy=false,score=0,best=0,pointer=null,hintCells=[];
+const wordToggle=document.getElementById('words'),wordpop=document.getElementById('wordpop');
+const $=id=>document.getElementById(id);
+const STORE='kirameki-jewel-game-v1';
+function readSave(){
+ try{return JSON.parse(localStorage.getItem(STORE))||{}}catch{return {}}
+}
+const saved=readSave();
+const settings=$('settings');
+$('theme').value=saved.theme==='night'?'night':'mint';
+$('quick').checked=saved.quick!==false;
+$('fixed').checked=saved.fixed!==false;
+wordToggle.checked=saved.words!==false;
+function applySettings(){
+ document.documentElement.dataset.theme=$('theme').value;
+ document.documentElement.classList.toggle('fixed',$('fixed').checked);
+ document.querySelector('meta[name="theme-color"]').content=$('theme').value==='night'?'#17234a':'#e9e7fb';
+}
+function save(){
+ if(!busy){stableBoard=board.map(cell=>({...cell}));stableScore=score}
+ try{localStorage.setItem(STORE,JSON.stringify({theme:$('theme').value,quick:$('quick').checked,
+  fixed:$('fixed').checked,words:wordToggle.checked,board:stableBoard,score:stableScore,best}))}catch{}
+}
+let stableBoard=[],stableScore=0;
+$('settings-open').onclick=()=>settings.showModal();
+for(const id of ['theme','quick','fixed','words'])$(id).addEventListener('change',()=>{applySettings();save()});
+applySettings();
+const words=['二度寝！','月見そば！','湿布！','輪ゴム！','押し入れ！','ほうじ茶！','すべり台！','夕刊！','たまご焼き！','鳩時計！','輪切り！','お昼寝！','非常口！','草餅！','毛玉！','洗濯ばさみ！','縁側！','紙袋！','三色団子！','たんぽぽ！','のり弁！','靴べら！','湯たんぽ！','冷やし中華！','みかん箱！','ハンガー！','深呼吸！','回覧板！','さつまいも！','つまようじ！','寝ぐせ！','きつねうどん！','置き時計！','腹巻き！','日なたぼっこ！','麦茶！','長靴！','うたた寝！','味付け海苔！','五目ごはん！'];
+const prefixes=['眠たい','豪華な','透明な','四角い','やたら大きい','小さな','まじめな','突然の','深夜の','うっすら光る','ふわふわの','無口な','謎の','早朝の','ひみつの','三代目','ひんやりした','遠くの','おかわり','うっかり'];
+const nouns=['冷蔵庫','焼き芋','輪ゴム','長靴','月見そば','鳩時計','おにぎり','たんぽぽ','こたつ','靴下','洗濯ばさみ','かまぼこ','やかん','紙袋','プリン','座布団','大根','歯ブラシ','まくら','急須','ハンガー','草餅','風鈴','寝ぐせ','お茶漬け','段ボール','あんぱん','湯たんぽ','三角定規','茶柱'];
+let lastWord='';
+function showWord(){
+ if(!wordToggle.checked)return;
+ let word='';
+ for(let tries=0;tries<5;tries++){
+  word=Math.random()<.45?words[Math.floor(Math.random()*words.length)]:prefixes[Math.floor(Math.random()*prefixes.length)]+nouns[Math.floor(Math.random()*nouns.length)]+'！';
+  if(word!==lastWord)break;
+ }
+ lastWord=word;wordpop.textContent=word;
+ wordpop.classList.remove('show');void wordpop.offsetWidth;wordpop.classList.add('show');
+}
+wordToggle.addEventListener('change',()=>{if(!wordToggle.checked){wordpop.textContent='';wordpop.classList.remove('show')}});
+
+const rnd=()=>Math.floor(Math.random()*C), gem=(c,s=null)=>({c,s}), wait=ms=>new Promise(r=>setTimeout(r,ms));
+const same=(a,b)=>a!==null&&b!==null&&a.c===b.c;
+const row=i=>Math.floor(i/N),col=i=>i%N;
+function scan(b){
+ const runs=[],squares=[],all=new Set();
+ for(let y=0;y<N;y++)for(let x=0;x<N;){
+  let end=x+1;while(end<N&&same(b[y*N+x],b[y*N+end]))end++;
+  if(end-x>=3){const cells=Array.from({length:end-x},(_,k)=>y*N+x+k);runs.push({cells,dir:'row'});cells.forEach(i=>all.add(i))}
+  x=end;
+ }
+ for(let x=0;x<N;x++)for(let y=0;y<N;){
+  let end=y+1;while(end<N&&same(b[y*N+x],b[end*N+x]))end++;
+  if(end-y>=3){const cells=Array.from({length:end-y},(_,k)=>(y+k)*N+x);runs.push({cells,dir:'col'});cells.forEach(i=>all.add(i))}
+  y=end;
+ }
+ for(let y=0;y<N-1;y++)for(let x=0;x<N-1;x++){
+  const i=y*N+x, cells=[i,i+1,i+N,i+N+1];
+  if(cells.every(k=>same(b[i],b[k]))){squares.push(cells);cells.forEach(k=>all.add(k))}
+ }
+ return {runs,squares,all};
+}
+function adjacent(i,j){return Math.abs(i-j)===N||(row(i)===row(j)&&Math.abs(i-j)===1)}
+function findMove(b){
+ for(let i=0;i<N*N;i++){
+  if(b[i]?.s)return [i,col(i)<N-1?i+1:i-1];
+  for(const j of [col(i)<N-1?i+1:-1,i+N<N*N?i+N:-1]){
+   if(j<0)continue;
+   [b[i],b[j]]=[b[j],b[i]];
+   const ok=scan(b).all.size>0;
+   [b[i],b[j]]=[b[j],b[i]];
+   if(ok)return [i,j];
+  }
+ }
+ return null;
+}
+const canMove=b=>!!findMove(b);
+function fresh(){
+ let b;
+ do{
+  b=Array(N*N).fill(null);
+  for(let i=0;i<b.length;i++){
+   let c;
+   do{c=rnd()}while((col(i)>=2&&b[i-1]?.c===c&&b[i-2]?.c===c)||(i>=2*N&&b[i-N]?.c===c&&b[i-2*N]?.c===c));
+   b[i]=gem(c);
+  }
+ }while(scan(b).all.size||!canMove(b));
+ return b;
+}
+const icons={
+ row:`<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="39" fill="#ffffff55" stroke="#fff7cf" stroke-width="5"/><path d="M13 50H87M13 50L27 37M13 50L27 63M87 50L73 37M87 50L73 63" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M50 31L65 50L50 69L35 50Z" fill="#fff8ca" stroke="#fff" stroke-width="3"/></svg>`,
+ col:`<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="39" fill="#ffffff55" stroke="#fff7cf" stroke-width="5"/><path d="M50 13V87M50 13L37 27M50 13L63 27M50 87L37 73M50 87L63 73" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M50 31L65 50L50 69L35 50Z" fill="#fff8ca" stroke="#fff" stroke-width="3"/></svg>`,
+ random:`<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="39" fill="#ffffff55" stroke="#fff7cf" stroke-width="5"/><path d="M50 15L58 41L84 50L58 58L50 85L41 58L16 50L41 41Z" fill="#fff7c6" stroke="white" stroke-width="4"/><circle cx="24" cy="24" r="5" fill="white"/><circle cx="76" cy="74" r="4" fill="white"/></svg>`,
+ bomb:`<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="39" fill="#ffffff55" stroke="#fff7cf" stroke-width="5"/><path d="M50 8L59 31L79 18L70 41L94 50L70 59L79 82L59 69L50 92L41 69L21 82L30 59L6 50L30 41L21 18L41 31Z" fill="#ffda88" stroke="#fff" stroke-width="4"/><circle cx="50" cy="50" r="14" fill="#fff"/></svg>`
+};
+function render(){
+ boardEl.innerHTML='';
+ board.forEach((v,i)=>{
+  const cell=document.createElement('button');
+  cell.type='button';cell.className='cell'+(i===selected?' selected':'')+(hintCells.includes(i)?' hint':'');
+  cell.setAttribute('role','gridcell');
+  cell.addEventListener('click',event=>{if(event.detail===0)pick(i)});
+  cell.setAttribute('aria-label',`${row(i)+1}行${col(i)+1}列、${v?names[v.c]+'の宝石'+(v.s?'・特殊ジュエル':''):'空'}`);
+  if(v){
+   const g=document.createElement('span');g.className='gem g'+v.c+(v.s?' power':'');cell.append(g);
+   if(v.s){
+    const mark=document.createElement('span');mark.className='special';
+    mark.innerHTML=icons[v.s];
+    cell.append(mark);
+   }
+  }
+
+  boardEl.append(cell);
+ });
+}
+function pick(i){
+ if(busy)return;
+ hintCells=[];
+ if($('quick').checked&&board[i]?.s){selected=-1;activate(i);return}
+ if(selected<0){selected=i;render();return}
+ if(i===selected){selected=-1;render();return}
+ if(adjacent(selected,i)){const a=selected;selected=-1;swap(a,i)}
+ else{selected=i;render()}
+}
+function specialCells(i,s){
+ const result=new Set();
+ if(s==='row')for(let x=0;x<N;x++)result.add(row(i)*N+x);
+ if(s==='col')for(let y=0;y<N;y++)result.add(y*N+col(i));
+ if(s==='bomb')for(let y=Math.max(0,row(i)-1);y<=Math.min(N-1,row(i)+1);y++)
+  for(let x=Math.max(0,col(i)-1);x<=Math.min(N-1,col(i)+1);x++)result.add(y*N+x);
+ if(s==='random'){
+  result.add(i);
+  const candidates=board.map((v,k)=>v&&k!==i?k:-1).filter(k=>k>=0);
+  if(candidates.length)result.add(candidates[Math.floor(Math.random()*candidates.length)]);
+ }
+ return result;
+}
+function comboCells(a,b,sa,sb){
+ const out=new Set([a,b]);
+ const types=[sa,sb];
+ const lineCount=types.filter(t=>t==='row'||t==='col').length;
+ const bombCount=types.filter(t=>t==='bomb').length;
+ const randomCount=types.filter(t=>t==='random').length;
+ const add=(i)=>{if(i>=0&&i<N*N)out.add(i)};
+ const fullRow=y=>{for(let x=0;x<N;x++)add(y*N+x)};
+ const fullCol=x=>{for(let y=0;y<N;y++)add(y*N+x)};
+ const area=(cy,cx,r)=>{for(let y=Math.max(0,cy-r);y<=Math.min(N-1,cy+r);y++)for(let x=Math.max(0,cx-r);x<=Math.min(N-1,cx+r);x++)add(y*N+x)};
+ if(randomCount===2){
+  // Two stars: clear the entire board.
+  for(let i=0;i<N*N;i++)add(i);
+ }else if(randomCount===1){
+  const other=sa==='random'?sb:sa;
+  if(other==='bomb'){
+   // Star + bomb: five randomly positioned 3x3 explosions.
+   for(let n=0;n<5;n++){const i=Math.floor(Math.random()*N*N);area(row(i),col(i),1)}
+  }else{
+   // Star + line: three random full rows and three columns.
+   for(let n=0;n<3;n++){fullRow(Math.floor(Math.random()*N));fullCol(Math.floor(Math.random()*N))}
+  }
+ }else if(bombCount===2){
+  // Two bombs: large 5x5 area around the exchange.
+  area(row(a),col(a),2);area(row(b),col(b),2);
+ }else if(bombCount===1&&lineCount===1){
+  // Bomb + line: three adjacent rows AND columns.
+  const i=sa==='bomb'?a:b;
+  for(let d=-1;d<=1;d++){if(row(i)+d>=0&&row(i)+d<N)fullRow(row(i)+d);if(col(i)+d>=0&&col(i)+d<N)fullCol(col(i)+d)}
+ }else if(lineCount===2){
+  // Two lines: cross on both exchanged positions, creating a broad cross.
+  fullRow(row(a));fullCol(col(a));fullRow(row(b));fullCol(col(b));
+ }
+ return out;
+}
+function expandEffects(initial,protectedCell=-1){
+ const removed=new Set(initial),queue=[...removed],activated=new Set();
+ while(queue.length){
+  const i=queue.shift(),v=board[i];
+  if(!v?.s||activated.has(i)||i===protectedCell)continue;
+  activated.add(i);
+  for(const j of specialCells(i,v.s)){
+   if(j===protectedCell)continue;
+   if(!removed.has(j)){removed.add(j);queue.push(j)}
+  }
+ }
+ return removed;
+}
+function specialCreation(result,preferred){
+ // Identify intersections between horizontal and vertical runs. Connected
+ // L, T and + matches (five or more distinct cells) create a bomb.
+ const proposals=[];
+ const horizontal=result.runs.filter(r=>r.dir==='row');
+ const vertical=result.runs.filter(r=>r.dir==='col');
+ const seen=new Set();
+ for(const h of horizontal)for(const v of vertical){
+  const intersection=h.cells.find(i=>v.cells.includes(i));
+  if(intersection===undefined)continue;
+  const cells=[...new Set([...h.cells,...v.cells])];
+  if(cells.length<5)continue;
+  const signature=[...cells].sort((a,b)=>a-b).join(',');
+  if(seen.has(signature))continue;
+  seen.add(signature);
+  proposals.push({cells,type:'bomb',at:preferred.find(i=>cells.includes(i))??intersection,priority:4});
+ }
+ for(const run of result.runs.filter(r=>r.cells.length>=4)){
+  const type=run.cells.length>=5?'bomb':run.dir;
+  proposals.push({cells:run.cells,type,priority:type==='bomb'?3:1});
+ }
+ for(const cells of result.squares)proposals.push({cells,type:'random',priority:2});
+ proposals.sort((a,b)=>b.priority-a.priority||b.cells.length-a.cells.length);
+ const reserved=new Set(),placements=new Map();
+ for(const p of proposals){
+  if(p.cells.some(i=>reserved.has(i)))continue;
+  const at=p.at??preferred.find(i=>p.cells.includes(i))??p.cells[Math.floor(p.cells.length/2)];
+  placements.set(at,p.type);
+  p.cells.forEach(i=>reserved.add(i));
+ }
+ return placements;
+}
+// When a power jewel clears a line/area, recognize 4+ same-color jewels
+// within that cleared region before gravity. This also handles L/T/+ shapes.
+function creationsFromPower(cells,triggered=[]){
+ const removed=expandEffects(cells);
+ const masked=board.map((v,i)=>removed.has(i)?v:null);
+ const found=scan(masked);
+ const patterns=found.runs.filter(r=>r.cells.length>=4);
+ const crosses=[];
+ for(const h of found.runs.filter(r=>r.dir==='row'))
+  for(const v of found.runs.filter(r=>r.dir==='col')){
+   const at=h.cells.find(i=>v.cells.includes(i));
+   if(at!==undefined)crosses.push([...new Set([...h.cells,...v.cells])]);
+  }
+ if(!patterns.length&&!found.squares.length&&!crosses.length)return new Map();
+ const placements=specialCreation(found,[]);
+ const forbidden=new Set(triggered);
+ const safe=new Map();
+ for(const [i,type] of placements){
+  if(!forbidden.has(i)&&board[i]&&!board[i].s){safe.set(i,type);continue}
+  const pattern=type==='random'?found.squares.find(p=>p.includes(i)):
+   crosses.find(p=>p.includes(i))??patterns.find(p=>p.cells.includes(i))?.cells;
+  const alternate=pattern?.find(j=>removed.has(j)&&!forbidden.has(j)&&!board[j]?.s&&!safe.has(j));
+  if(alternate!==undefined)safe.set(alternate,type);
+ }
+ return safe;
+}
+function gravity(){
+ for(let x=0;x<N;x++){
+  const vals=[];
+  for(let y=N-1;y>=0;y--)if(board[y*N+x])vals.push(board[y*N+x]);
+  for(let y=N-1;y>=0;y--)board[y*N+x]=vals[N-1-y]??gem(rnd());
+ }
+}
+async function clearCells(cells,placements=new Map(),combo=1){
+ if(placements.size)showWord();
+ const protectedPositions=new Set(placements.keys());
+ const expanded=expandEffects([...cells].filter(i=>!protectedPositions.has(i)));
+ for(const i of protectedPositions)expanded.delete(i);
+ const count=expanded.size;
+ score+=count*10*combo;
+ scoreEl.textContent=score;best=Math.max(best,score);$('best').textContent=best;
+ for(const i of expanded)board[i]=null;
+ for(const [i,type] of placements)if(board[i])board[i].s=type;
+ status.textContent=placements.size?`${count}個消去！ 特殊ジュエル誕生 ✨`:`${count}個消去！ ${combo>1?combo+'連鎖！':''}`;
+ render();await wait(240);gravity();render();await wait(180);
+}
+async function swap(a,b){
+ if(busy||!adjacent(a,b))return;
+ busy=true;selected=-1;hintCells=[];
+ [board[a],board[b]]=[board[b],board[a]];
+ render();await wait(140);
+ let result=scan(board);
+ const specials=[a,b].filter(i=>board[i]?.s);
+ const bothSpecial=board[a]?.s&&board[b]?.s;
+ if(!result.all.size&&!specials.length){
+  [board[a],board[b]]=[board[b],board[a]];
+  status.textContent='3つそろわない交換は戻るよ';
+  render();busy=false;return;
+ }
+ let combo=0;
+ if(specials.length){
+  combo++;
+  const removed=new Set();
+  if(bothSpecial){
+   for(const i of comboCells(a,b,board[a].s,board[b].s))removed.add(i);
+   status.textContent='スペシャルコンボ！';
+  }else{
+   for(const i of specials)for(const j of specialCells(i,board[i].s))removed.add(j);
+  }
+  for(const i of result.all)removed.add(i);
+  await clearCells(removed,creationsFromPower(removed,specials),combo);
+ }else{
+  combo++;
+  await clearCells(result.all,specialCreation(result,[b,a]),combo);
+ }
+ while(combo<100){
+  result=scan(board);
+  if(!result.all.size)break;
+  combo++;
+  // Falling matches can create specials as well.
+  await clearCells(result.all,specialCreation(result,[]),combo);
+ }
+ if(!canMove(board)){
+  board=fresh();status.textContent='手詰まり！ 宝石をシャッフルしたよ';render();
+ }
+ busy=false;save();
+}
+
+async function activate(i){
+ if(busy||!board[i]?.s)return;
+ busy=true;selected=-1;hintCells=[];
+ const cells=specialCells(i,board[i].s);
+ status.textContent='スペシャルジュエル発動！';
+ await clearCells(cells,creationsFromPower(cells,[i]),1);
+ await cascade();
+ busy=false;save();
+}
+async function cascade(){
+ let combo=1;
+ while(combo<100){
+  const result=scan(board);
+  if(!result.all.size)break;
+  combo++;
+  await clearCells(result.all,specialCreation(result,[]),combo);
+ }
+ if(!canMove(board)){board=fresh();status.textContent='手詰まり！ 宝石をシャッフルしたよ';render();}
+}
+boardEl.addEventListener('pointerdown',e=>{
+ const cell=e.target.closest('.cell');
+ if(!cell||busy)return;
+ pointer={i:Array.prototype.indexOf.call(boardEl.children,cell),x:e.clientX,y:e.clientY,id:e.pointerId};
+ boardEl.setPointerCapture?.(e.pointerId);
+});
+boardEl.addEventListener('pointerup',e=>{
+ if(!pointer||pointer.id!==e.pointerId)return;
+ const {i,x,y}=pointer;pointer=null;
+ const dx=e.clientX-x,dy=e.clientY-y;
+ if(Math.max(Math.abs(dx),Math.abs(dy))<17){pick(i);return;}
+ const j=Math.abs(dx)>Math.abs(dy)?i+(dx>0?1:-1):i+(dy>0?N:-N);
+ if(j>=0&&j<N*N&&adjacent(i,j)){selected=-1;swap(i,j);}
+});
+boardEl.addEventListener('pointercancel',()=>{pointer=null});
+
+document.getElementById('reset').addEventListener('click',()=>{
+ if(busy)return;
+ board=fresh();score=0;selected=-1;hintCells=[];scoreEl.textContent='0';wordpop.textContent='';wordpop.classList.remove('show');
+ status.textContent='隣り合う宝石を交換して3つそろえてね';render();save();
+});
+$('hint').onclick=()=>{
+ if(busy)return;
+ hintCells=findMove(board)||[];
+ status.textContent=hintCells.length?'光っている宝石を交換してみよう':'シャッフルしてみよう';
+ render();
+};
+$('shuffle').onclick=()=>{
+ if(busy)return;
+ board=fresh();selected=-1;hintCells=[];status.textContent='宝石をシャッフルしたよ';render();save();
+};
+const validBoard=Array.isArray(saved.board)&&saved.board.length===N*N&&saved.board.every(
+ cell=>cell&&Number.isInteger(cell.c)&&cell.c>=0&&cell.c<C&&[null,'row','col','random','bomb'].includes(cell.s));
+const points=value=>Number.isSafeInteger(value)&&value>=0?value:0;
+board=validBoard&&!scan(saved.board).all.size?saved.board:fresh();
+score=points(saved.score);best=Math.max(score,points(saved.best));
+scoreEl.textContent=score;$('best').textContent=best;
+render();save();
+})();
+</script><script>const offlineStatus=document.getElementById('offline-status');
+if('serviceWorker' in navigator&&location.protocol!=='file:'){
+ offlineStatus.textContent='オフラインで開けるよう準備しています。';
+ window.addEventListener('load',async()=>{
+  try{
+   await navigator.serviceWorker.register('./sw.js');
+   await navigator.serviceWorker.ready;
+   offlineStatus.textContent='オフライン用の準備ができました。';
+  }catch{offlineStatus.textContent='オフライン用の準備を確認できませんでした。'}
+ });
+}</script></body></html>
