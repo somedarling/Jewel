@@ -67,7 +67,23 @@ html.fixed,html.fixed body{height:100%;overflow:hidden;overscroll-behavior:none}
  .app .sub,.app .legend,.app .foot{display:none}
  .app .panel{max-width:none}
 }
-</style></head><body><main class="app"><h1>✧ きらめきジュエル ✧</h1><p class="sub">好きなだけ、宝石をそろえよう</p><div class="panel"><div class="score">SCORE <span id="score">0</span> <small>BEST <span id="best">0</span></small></div><button class="reset" id="reset">最初から</button></div><div class="game-actions"><button id="hint" type="button">ヒント</button><button id="shuffle" type="button">シャッフル</button><button id="settings-open" type="button">設定</button></div><div class="board" id="board" role="grid" aria-label="宝石のゲーム盤"></div><div id="wordpop" class="wordpop" aria-live="polite"></div><p class="status" id="status" aria-live="polite">隣り合う宝石を交換して3つそろえてね</p><div class="legend"><span>矢印の紋章：1列消去</span><span>星の紋章：ランダム1個消去</span><span>太陽の紋章：5個・L字・T字・十字で誕生</span></div><p class="foot">時間制限なし・ゲームオーバーなし・スマホ対応</p></main><dialog class="settings" id="settings" aria-labelledby="settings-title">
+/* Give scores and messages a stable amount of space, including on narrow screens. */
+.app .panel{flex:none}
+.score{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;flex:1;min-width:0;padding:4px 6px}
+.score div{min-width:0}
+.score small,.score span{display:block;white-space:nowrap;line-height:1.18}
+.score span{overflow:hidden;text-overflow:ellipsis;font-size:clamp(14px,4vw,20px);font-variant-numeric:tabular-nums}
+.reset{flex:none;white-space:nowrap;padding-inline:10px}
+.app .status{flex:none;line-height:1.35;block-size:2.7em;min-height:0;margin:0;display:grid;place-items:center;text-wrap:balance}
+.app .wordpop{flex:none;white-space:nowrap}
+.fixed .app{height:100svh;overscroll-behavior:none;overflow-anchor:none}
+.fixed .board{width:min(100%,490px,calc(100svh - 230px))}
+@media(max-height:480px) and (orientation:landscape){
+ .fixed .board{width:min(100%,calc(100svh - 16px))}
+ .app .status{block-size:4.05em}
+}
+[data-theme=night] .score span{color:#f1eaff}
+</style></head><body><main class="app"><h1>✧ きらめきジュエル ✧</h1><p class="sub">好きなだけ、宝石をそろえよう</p><div class="panel"><div class="score"><div><small>SCORE</small><span id="score">0</span></div><div><small>BEST</small><span id="best">0</span></div></div><button class="reset" id="reset">最初から</button></div><div class="game-actions"><button id="hint" type="button">ヒント</button><button id="shuffle" type="button">シャッフル</button><button id="settings-open" type="button">設定</button></div><div class="board" id="board" role="grid" aria-label="宝石のゲーム盤"></div><div id="wordpop" class="wordpop" aria-live="polite"></div><p class="status" id="status" aria-live="polite">隣り合う宝石を交換して3つそろえてね</p><div class="legend"><span>矢印の紋章：1列消去</span><span>星の紋章：ランダム1個消去</span><span>太陽の紋章：5個・L字・T字・十字で誕生</span></div><p class="foot">時間制限なし・ゲームオーバーなし・スマホ対応</p></main><dialog class="settings" id="settings" aria-labelledby="settings-title">
 <h2 id="settings-title">設定</h2>
 <label for="theme">テーマ <select id="theme"><option value="mint">☀ ミントガーデン</option><option value="night">☾ 星降る夜</option></select></label>
 <label><input id="quick" type="checkbox" checked> 特殊ジュエルをワンタップで発動</label>
