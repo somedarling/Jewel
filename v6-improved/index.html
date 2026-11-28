@@ -37,6 +37,12 @@ html.fixed,html.fixed body{height:100%;overflow:hidden;overscroll-behavior:none}
 [data-theme=night] :is(h1,.sub,.score,.status,.legend,.foot,.wordpop){color:#f1eaff;text-shadow:none}
 [data-theme=night] :is(.panel,.board,.settings){background:#182347;color:#f1eaff;border-color:#8985c0}
 [data-theme=night] .cell{background-color:#111b38}
+.gem.g0{clip-path:polygon(50% 94%,12% 61%,4% 47%,4% 29%,12% 15%,26% 9%,39% 12%,50% 23%,61% 12%,74% 9%,88% 15%,96% 29%,96% 47%,88% 61%)}
+.gem.g1{clip-path:polygon(25% 7%,75% 7%,100% 50%,75% 93%,25% 93%,0 50%)}
+.gem.g2{clip-path:polygon(50% 0,92% 46%,50% 100%,8% 46%)}
+.gem.g3{clip-path:polygon(50% 0,63% 33%,99% 36%,72% 60%,80% 97%,50% 78%,20% 97%,28% 60%,1% 36%,37% 33%)}
+.gem.g4{clip-path:polygon(50% 0,64% 19%,80% 42%,89% 63%,88% 77%,80% 90%,66% 97%,50% 100%,34% 97%,20% 90%,12% 77%,11% 63%,20% 42%,36% 19%)}
+.gem.g5{clip-path:circle(46%)}
 /* Reflections sit inside the original silhouette so the six shapes stay distinct. */
 [data-theme=night] .gem{filter:none;isolation:isolate}
 [data-theme=night] .gem::before{
@@ -73,7 +79,7 @@ html.fixed,html.fixed body{height:100%;overflow:hidden;overscroll-behavior:none}
 (()=>{
 'use strict';
 const N=8,C=6, boardEl=document.getElementById('board'),scoreEl=document.getElementById('score'),status=document.getElementById('status');
-const names=['ピンク','ミント','紫','黄色','青','緑'];
+const names=['ピンクのハート','ミントの六角形','紫のひし形','黄色の星','青のしずく','緑の丸'];
 let board=[],selected=-1,busy=false,score=0,best=0,pointer=null,hintCells=[];
 const wordToggle=document.getElementById('words'),wordpop=document.getElementById('wordpop');
 const $=id=>document.getElementById(id);
