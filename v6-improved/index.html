@@ -65,24 +65,23 @@ html.fixed,html.fixed body{height:100%;overflow:hidden;overscroll-behavior:none}
 .cell[data-clearing] :is(.gem,.special){animation:clear-gem var(--clear-time) ease-in both}
 .cell[data-clearing=sparkle]::after{
  content:'✦';position:absolute;inset:0;display:grid;place-items:center;z-index:2;
- color:#fff5cc;font-size:clamp(14px,5vmin,30px);pointer-events:none;
- text-shadow:0 0 5px #ffcf69,0 0 9px #df86c5;
- background:radial-gradient(circle at 24% 24%,#fff7cc 0 3%,transparent 7%),
- radial-gradient(circle at 77% 27%,#fff 0 3%,transparent 7%),
- radial-gradient(circle at 28% 76%,#ffda91 0 3%,transparent 7%),
- radial-gradient(circle at 76% 74%,#fff 0 3%,transparent 7%);
+ color:#fff8dc;font-size:clamp(16px,6vmin,34px);line-height:1;pointer-events:none;
+ text-shadow:0 0 2px #72446f,0 1px 3px #72446f,0 0 7px #ffc46d;
+ background:radial-gradient(circle at 23% 23%,#fff 0 3%,#bc70a8 4%,transparent 8%),
+ radial-gradient(circle at 79% 28%,#fffbd7 0 3%,#b07059 4%,transparent 8%),
+ radial-gradient(circle at 25% 77%,#fffbd7 0 3%,#b07059 4%,transparent 8%),
+ radial-gradient(circle at 77% 78%,#fff 0 3%,#bc70a8 4%,transparent 8%);
  animation:jewel-sparkle var(--clear-time) ease-out both
 }
 @keyframes clear-gem{from{opacity:1}to{opacity:0;transform:scale(.7)}}
 @keyframes jewel-sparkle{
- 0%{opacity:0;transform:scale(.55) rotate(-12deg)}
- 32%{opacity:1}
- 100%{opacity:0;transform:scale(1.35) rotate(16deg)}
+ 0%{opacity:.85;transform:scale(.65)}
+ 25%,55%{opacity:1}
+ 100%{opacity:0;transform:scale(1.3)}
 }
 @media(prefers-reduced-motion:reduce){
- .cell{transition:none}.wordpop.show,.cell[data-clearing] :is(.gem,.special){animation:none}
- .cell[data-clearing=sparkle]::after{display:none}
- .cell[data-clearing]{outline:2px solid currentColor;outline-offset:-3px}
+ .cell{transition:none}.wordpop.show,.cell[data-clearing] :is(.gem,.special),
+ .cell[data-clearing=sparkle]::after{animation:none}
 }
 @media(max-height:480px) and (orientation:landscape){
  .app{display:grid;grid-template-columns:minmax(150px,1fr) minmax(0,1fr);grid-template-rows:repeat(5,auto);align-content:center;column-gap:12px}
@@ -165,7 +164,7 @@ function showWord(){
 wordToggle.addEventListener('change',()=>{if(!wordToggle.checked){wordpop.textContent='';wordpop.classList.remove('show')}});
 
 const rnd=()=>Math.floor(Math.random()*C), gem=(c,s=null)=>({c,s});
-const CLEAR_TIME=220, EMPTY_TIME=65, REFILL_TIME=150;
+const CLEAR_TIME=175, EMPTY_TIME=50, REFILL_TIME=140;
 boardEl.style.setProperty('--clear-time',CLEAR_TIME+'ms');
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const same=(a,b)=>a!==null&&b!==null&&a.c===b.c;
