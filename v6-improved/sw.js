@@ -1,6 +1,6 @@
 const scope = new URL(self.registration.scope);
 const prefix = 'kirameki-jewel::' + scope.pathname + '::';
-const cacheName = prefix + '5';
+const cacheName = prefix + '6';
 const assets = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png']
   .map(path => new URL(path, scope).href);
 const index = new URL('./index.html', scope).href;
