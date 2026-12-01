@@ -60,7 +60,30 @@ html.fixed,html.fixed body{height:100%;overflow:hidden;overscroll-behavior:none}
 [data-theme=night] .cell.selected{background:#3b3a76}
 [data-theme=night] .legend span{background:#26325c}
 .cell .special[hidden],.cell .gem[hidden]{display:none}
-@media(prefers-reduced-motion:reduce){.cell{transition:none}.wordpop.show{animation:none}}
+/* Clear tiles in place so the score and effects never resize the board. */
+.board{overflow:hidden}
+.cell[data-clearing] :is(.gem,.special){animation:clear-gem var(--clear-time) ease-in both}
+.cell[data-clearing=sparkle]::after{
+ content:'✦';position:absolute;inset:0;display:grid;place-items:center;z-index:2;
+ color:#fff5cc;font-size:clamp(14px,5vmin,30px);pointer-events:none;
+ text-shadow:0 0 5px #ffcf69,0 0 9px #df86c5;
+ background:radial-gradient(circle at 24% 24%,#fff7cc 0 3%,transparent 7%),
+ radial-gradient(circle at 77% 27%,#fff 0 3%,transparent 7%),
+ radial-gradient(circle at 28% 76%,#ffda91 0 3%,transparent 7%),
+ radial-gradient(circle at 76% 74%,#fff 0 3%,transparent 7%);
+ animation:jewel-sparkle var(--clear-time) ease-out both
+}
+@keyframes clear-gem{from{opacity:1}to{opacity:0;transform:scale(.7)}}
+@keyframes jewel-sparkle{
+ 0%{opacity:0;transform:scale(.55) rotate(-12deg)}
+ 32%{opacity:1}
+ 100%{opacity:0;transform:scale(1.35) rotate(16deg)}
+}
+@media(prefers-reduced-motion:reduce){
+ .cell{transition:none}.wordpop.show,.cell[data-clearing] :is(.gem,.special){animation:none}
+ .cell[data-clearing=sparkle]::after{display:none}
+ .cell[data-clearing]{outline:2px solid currentColor;outline-offset:-3px}
+}
 @media(max-height:480px) and (orientation:landscape){
  .app{display:grid;grid-template-columns:minmax(150px,1fr) minmax(0,1fr);grid-template-rows:repeat(5,auto);align-content:center;column-gap:12px}
  .app .board{grid-column:2;grid-row:1/6;align-self:center;width:min(100%,calc(100dvh - 16px))}
@@ -88,6 +111,7 @@ html.fixed,html.fixed body{height:100%;overflow:hidden;overscroll-behavior:none}
 <label for="theme">テーマ <select id="theme"><option value="mint">☀ ミントガーデン</option><option value="night">☾ 星降る夜</option></select></label>
 <label><input id="quick" type="checkbox" checked> 特殊ジュエルをワンタップで発動</label>
 <label><input id="fixed" type="checkbox" checked> プレイ中は画面を固定</label>
+<label><input id="sparkles" type="checkbox" checked> 消えるときのきらめき演出</label>
 <label><input id="words" type="checkbox" checked> どうでもいい言葉を表示</label>
 <p>特殊ジュエルは、ワンタップ発動をオフにしても隣の宝石との交換で発動します。</p>
 <p id="offline-status" role="status"></p>
@@ -109,6 +133,7 @@ $('theme').value=saved.theme==='night'?'night':'mint';
 $('quick').checked=saved.quick!==false;
 $('fixed').checked=saved.fixed!==false;
 wordToggle.checked=saved.words!==false;
+$('sparkles').checked=saved.sparkles!==false;
 function applySettings(){
  document.documentElement.dataset.theme=$('theme').value;
  document.documentElement.classList.toggle('fixed',$('fixed').checked);
@@ -117,11 +142,11 @@ function applySettings(){
 function save(){
  if(!busy){stableBoard=board.map(cell=>({...cell}));stableScore=score}
  try{localStorage.setItem(STORE,JSON.stringify({theme:$('theme').value,quick:$('quick').checked,
-  fixed:$('fixed').checked,words:wordToggle.checked,board:stableBoard,score:stableScore,best}))}catch{}
+  fixed:$('fixed').checked,words:wordToggle.checked,sparkles:$('sparkles').checked,board:stableBoard,score:stableScore,best}))}catch{}
 }
 let stableBoard=[],stableScore=0;
 $('settings-open').onclick=()=>settings.showModal();
-for(const id of ['theme','quick','fixed','words'])$(id).addEventListener('change',()=>{applySettings();save()});
+for(const id of ['theme','quick','fixed','words','sparkles'])$(id).addEventListener('change',()=>{applySettings();save()});
 applySettings();
 const words=['二度寝！','月見そば！','湿布！','輪ゴム！','押し入れ！','ほうじ茶！','すべり台！','夕刊！','たまご焼き！','鳩時計！','輪切り！','お昼寝！','非常口！','草餅！','毛玉！','洗濯ばさみ！','縁側！','紙袋！','三色団子！','たんぽぽ！','のり弁！','靴べら！','湯たんぽ！','冷やし中華！','みかん箱！','ハンガー！','深呼吸！','回覧板！','さつまいも！','つまようじ！','寝ぐせ！','きつねうどん！','置き時計！','腹巻き！','日なたぼっこ！','麦茶！','長靴！','うたた寝！','味付け海苔！','五目ごはん！'];
 const prefixes=['眠たい','豪華な','透明な','四角い','やたら大きい','小さな','まじめな','突然の','深夜の','うっすら光る','ふわふわの','無口な','謎の','早朝の','ひみつの','三代目','ひんやりした','遠くの','おかわり','うっかり'];
@@ -140,7 +165,9 @@ function showWord(){
 wordToggle.addEventListener('change',()=>{if(!wordToggle.checked){wordpop.textContent='';wordpop.classList.remove('show')}});
 
 const rnd=()=>Math.floor(Math.random()*C), gem=(c,s=null)=>({c,s});
-const wait=ms=>new Promise(resolve=>setTimeout(resolve,globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches?0:ms));
+const CLEAR_TIME=220, EMPTY_TIME=65, REFILL_TIME=150;
+boardEl.style.setProperty('--clear-time',CLEAR_TIME+'ms');
+const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const same=(a,b)=>a!==null&&b!==null&&a.c===b.c;
 const row=i=>Math.floor(i/N),col=i=>i%N;
 function scan(b){
@@ -363,24 +390,32 @@ function gravity(){
   for(let y=N-1;y>=0;y--)board[y*N+x]=vals[N-1-y]??gem(rnd());
  }
 }
-async function clearCells(cells,placements=new Map(),combo=1){
+async function clearCells(matched,placements=new Map(),combo=1){
  if(placements.size)showWord();
  const protectedPositions=new Set(placements.keys());
- const expanded=expandEffects([...cells].filter(i=>!protectedPositions.has(i)));
+ const expanded=expandEffects([...matched].filter(i=>!protectedPositions.has(i)));
  for(const i of protectedPositions)expanded.delete(i);
  const count=expanded.size;
  score+=count*10*combo;
  scoreEl.textContent=score;best=Math.max(best,score);$('best').textContent=best;
- for(const i of expanded)board[i]=null;
+ const chain=combo>1?`${combo}連鎖！ `:'';
+ status.textContent=chain+`${count}個消去！`+(placements.size?' 特殊ジュエル誕生 ✨':'');
+ const effect=$('sparkles').checked?'sparkle':'plain';
+ for(const i of expanded)cells[i].cell.dataset.clearing=effect;
+ await wait(CLEAR_TIME);
+ for(const i of expanded){
+  delete cells[i].cell.dataset.clearing;
+  board[i]=null;
+ }
  for(const [i,type] of placements)if(board[i])board[i].s=type;
- status.textContent=placements.size?`${count}個消去！ 特殊ジュエル誕生 ✨`:`${count}個消去！ ${combo>1?combo+'連鎖！':''}`;
- render();await wait(78);gravity();render();await wait(65);
+ render();await wait(EMPTY_TIME);
+ gravity();render();await wait(REFILL_TIME);
 }
 async function swap(a,b){
  if(busy||!adjacent(a,b))return;
  busy=true;selected=-1;hintCells=[];
  [board[a],board[b]]=[board[b],board[a]];
- render();await wait(55);
+ render();await wait(100);
  let result=scan(board);
  const specials=[a,b].filter(i=>board[i]?.s);
  const bothSpecial=board[a]?.s&&board[b]?.s;
